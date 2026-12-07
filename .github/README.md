@@ -34,17 +34,21 @@
 
 ## Подключение (30 минут)
 
-Понадобятся: iPhone, аккаунт GitHub, Telegram и «мозг» ассистента — **Gemini** (бесплатно, без компьютера)
-или **Claude** (подписка Pro/Max, лучше качество, нужен компьютер на 5 минут). Не знаешь, что выбрать, — бери
-Gemini, переключиться можно потом. [Сравнение и подробности →](docs/engine.md)
+Понадобятся: iPhone, компьютер (один раз, на 5 минут), аккаунт GitHub, Telegram и «мозг» ассистента —
+твоя подписка **Gemini** (Google AI Pro/Ultra; без подписки тоже работает, с меньшим лимитом) или **Claude**
+(Pro/Max). [Подробнее и сравнение →](docs/engine.md)
 
 **1. Репозиторий.** На этой странице: **Use this template** → **Create a new repository** → имя
 `assistant-data` → обязательно **Private** → **Create repository**. Дальше всё — в новом репозитории.
 
-**2. Ключ «мозга»** (ключ №1):
-- Gemini: https://aistudio.google.com/apikey → **Create API key** → скопируй `AIza…`.
-- Claude: на компьютере `curl -fsSL https://claude.ai/install.sh | bash` (Windows: `irm https://claude.ai/install.ps1 | iex`),
+**2. Вход в «мозг»** (ключ №1) — на компьютере:
+- **Gemini:** установи Node.js (https://nodejs.org → Download LTS) → в «Терминале» `npx -y @google/gemini-cli`
+  → **Sign in with Google** аккаунтом с подпиской → `/quit` → скопируй файл входа: Mac —
+  `cat ~/.gemini/oauth_creds.json | pbcopy`, Windows — `Get-Content $HOME\.gemini\oauth_creds.json | Set-Clipboard`.
+- **Claude:** `curl -fsSL https://claude.ai/install.sh | bash` (Windows: `irm https://claude.ai/install.ps1 | iex`),
   затем `claude setup-token` → скопируй `sk-ant-oat…`.
+
+[Подробнее и вариант без компьютера →](docs/engine.md)
 
 **3. Telegram-бот.** [@BotFather](https://t.me/BotFather) → `/newbot` → токен `123456:ABC…` (ключ №2).
 Открой своего бота → **Start**. [@userinfobot](https://t.me/userinfobot) → твой **Id** (ключ №3).
@@ -53,7 +57,7 @@ Gemini, переключиться можно потом. [Сравнение и
 
 | Name | Значение |
 |---|---|
-| `GEMINI_API_KEY` (для Gemini) или `CLAUDE_CODE_OAUTH_TOKEN` (для Claude) | ключ №1 |
+| `GEMINI_OAUTH_CREDS` (для Gemini) или `CLAUDE_CODE_OAUTH_TOKEN` (для Claude) | ключ №1 |
 | `TELEGRAM_BOT_TOKEN` | ключ №2 |
 | `TELEGRAM_CHAT_ID` | ключ №3 |
 

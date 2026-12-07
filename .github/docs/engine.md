@@ -1,29 +1,44 @@
 # «Мозг» ассистента: Gemini или Claude
 
-| | **Gemini** (Google) | **Claude** (Anthropic) |
+Ассистент работает на твоей подписке — так же, как ты пользуешься Gemini или Claude сам.
+
+| | **Gemini** — аккаунт Google | **Claude** — подписка Claude |
 |---|---|---|
-| Стоимость | бесплатно (ключ Google AI Studio), есть дневные лимиты | подписка Claude Pro или Max |
-| Компьютер | не нужен | нужен один раз, на 5 минут |
-| Качество | хорошее | лучше всего справляется со сложными командами |
+| Подписка | Google AI Pro / Ultra (лимит 1500–2000 запросов в день); без подписки тоже работает — ~1000 в день | Claude Pro или Max |
+| Компьютер | нужен один раз, на 5 минут | нужен один раз, на 5 минут |
 
-## Gemini
+Одна команда ассистенту — это несколько запросов (обычно 3–10).
 
-1. https://aistudio.google.com/apikey → войти Google-аккаунтом → **Create API key** → скопировать `AIza…`.
-2. Секрет `GEMINI_API_KEY` = этот ключ.
-3. Вкладка **Variables** → переменная `AI_ENGINE` = `gemini`.
+## Gemini (вход Google-аккаунтом)
 
-Google может использовать запросы бесплатного тарифа для улучшения своих моделей: не диктуй ассистенту пароли и
-то, что совсем не хочешь отдавать. Можно задать модель переменной `GEMINI_MODEL` (по умолчанию — автоматический
-выбор Gemini CLI).
+1. Установи **Node.js**: https://nodejs.org → большая кнопка **Download (LTS)** → установи как обычную программу.
+2. Открой «Терминал» (Mac: Программы → Утилиты → Терминал; Windows: PowerShell) и выполни:
+   ```
+   npx -y @google/gemini-cli
+   ```
+   Выбери **Sign in with Google** → в браузере войди аккаунтом **с подпиской** Google AI Pro/Ultra (или любым
+   своим, если подписки нет). Когда Gemini напишет, что готов, — введи `/quit`.
+3. Скопируй файл входа:
+   - Mac: `cat ~/.gemini/oauth_creds.json | pbcopy`
+   - Windows (PowerShell): `Get-Content $HOME\.gemini\oauth_creds.json | Set-Clipboard`
+4. В репозитории `assistant-data` → **Settings** → **Secrets and variables** → **Actions**:
+   - **Secrets** → **New repository secret** → `GEMINI_OAUTH_CREDS`, вставь скопированное (текст в фигурных скобках `{…}`);
+   - **Variables** → **New repository variable** → `AI_ENGINE` = `gemini`.
 
-## Claude
+Если потом на этом компьютере выйти из Gemini (`/auth` → выйти), вход в GitHub тоже перестанет работать — повтори
+шаги 2–4. Рабочий/учебный аккаунт Google может потребовать проект Google Cloud: тогда добавь секрет
+`GOOGLE_CLOUD_PROJECT` с его ID.
+
+**Без компьютера** можно на бесплатном ключе API (меньше лимит — ~250 запросов в день, и Google может использовать
+запросы для улучшения моделей): https://aistudio.google.com/apikey → **Create API key** → секрет `GEMINI_API_KEY`
+вместо `GEMINI_OAUTH_CREDS` (переменная `AI_ENGINE` = `gemini` — так же).
+
+## Claude (подписка Claude Pro / Max)
 
 1. На компьютере установи Claude Code: Mac / Linux — `curl -fsSL https://claude.ai/install.sh | bash`;
    Windows (PowerShell) — `irm https://claude.ai/install.ps1 | iex`.
 2. Выполни `claude setup-token`, войди подпиской в браузере, скопируй токен `sk-ant-oat…`.
-3. Секрет `CLAUDE_CODE_OAUTH_TOKEN` = этот токен. Переменную `AI_ENGINE` удали или поставь `claude`.
-
-Ассистент расходует лимиты подписки: обычная команда — как одно короткое сообщение в Claude.
+3. Секрет `CLAUDE_CODE_OAUTH_TOKEN` = этот токен. Переменную `AI_ENGINE` не создавай (или поставь `claude`).
 
 ## Переключиться
 

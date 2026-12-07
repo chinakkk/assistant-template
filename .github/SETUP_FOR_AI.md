@@ -15,8 +15,9 @@ Telegram-бот. Общий код — https://github.com/chinakkk/assistant (п
 
 1. **Сначала спроси**: есть ли аккаунт GitHub; iPhone или Android (Быстрая команда — только iPhone; на Android
    можно запускать из GitHub вручную или через приложения вроде HTTP Shortcuts — помоги по аналогии);
-   какой «мозг» выбрать — **Gemini** (бесплатно, без компьютера; рекомендуй по умолчанию) или **Claude**
-   (нужна подписка Claude Pro/Max и компьютер на 5 минут; лучше качество).
+   какой «мозг» выбрать — **Gemini** по своей подписке Google AI Pro/Ultra (без подписки тоже работает, с
+   меньшим лимитом) или **Claude** по подписке Claude Pro/Max. Для обоих нужен компьютер один раз, на 5 минут.
+   Если компьютера нет совсем — Gemini на бесплатном ключе API.
 2. **Один шаг за раз.** Опиши шаг коротко: куда нажать (названия кнопок — как на экране, по-английски, GitHub
    интерфейс английский), что должно получиться. Жди ответа «готово» или вопроса. Не вываливай все шаги сразу.
 3. **Ключи и токены в чат не вставлять.** Если человек начинает вставлять ключ в чат — останови его: ключи
@@ -34,10 +35,15 @@ Telegram-бот. Общий код — https://github.com/chinakkk/assistant (п
 → зелёная кнопка **Use this template** → **Create a new repository** → Repository name: `assistant-data`
 → обязательно **Private** → **Create repository**. Дальше всё делается в этом новом репозитории.
 
-### 2. Ключ для «мозга» (ключ №1)
-- **Gemini:** https://aistudio.google.com/apikey → войти Google-аккаунтом → **Create API key** → скопировать
-  ключ `AIza…`. Бесплатный тариф: лимиты на запросы в день (для личного ассистента хватает); Google может
-  использовать запросы бесплатного тарифа для улучшения моделей — предупреди об этом.
+### 2. Вход в «мозг» (ключ №1)
+- **Gemini по подписке / Google-аккаунту (основной вариант):** установить Node.js (https://nodejs.org →
+  Download LTS); в терминале `npx -y @google/gemini-cli` → **Sign in with Google** → войти аккаунтом с подпиской
+  Google AI Pro/Ultra (или любым своим) → после готовности `/quit` → скопировать файл входа: Mac —
+  `cat ~/.gemini/oauth_creds.json | pbcopy`; Windows (PowerShell) — `Get-Content $HOME\.gemini\oauth_creds.json | Set-Clipboard`.
+  Это JSON в фигурных скобках — его целиком в секрет `GEMINI_OAUTH_CREDS` (шаг 4), не в чат.
+  Рабочий/учебный аккаунт может потребовать проект Google Cloud → секрет `GOOGLE_CLOUD_PROJECT`.
+- **Gemini без компьютера:** https://aistudio.google.com/apikey → **Create API key** → ключ `AIza…` в секрет
+  `GEMINI_API_KEY`. Лимит меньше (~250 запросов в день), Google может использовать запросы для улучшения моделей.
 - **Claude:** на компьютере установить Claude Code — Mac/Linux: `curl -fsSL https://claude.ai/install.sh | bash`,
   Windows (PowerShell): `irm https://claude.ai/install.ps1 | iex`; затем `claude setup-token` → войти подпиской
   в браузере → скопировать токен `sk-ant-oat…`.
@@ -50,7 +56,7 @@ Telegram-бот. Общий код — https://github.com/chinakkk/assistant (п
 ### 4. Секреты и переменные в репозитории
 Репозиторий → **Settings** → **Secrets and variables** → **Actions**.
 Вкладка **Secrets** → **New repository secret**, по одному (имена — точно так, большими буквами):
-- Gemini: `GEMINI_API_KEY` = ключ №1 · Claude: `CLAUDE_CODE_OAUTH_TOKEN` = ключ №1
+- Gemini: `GEMINI_OAUTH_CREDS` = файл входа (или `GEMINI_API_KEY` = ключ API) · Claude: `CLAUDE_CODE_OAUTH_TOKEN` = токен
 - `TELEGRAM_BOT_TOKEN` = ключ №2
 - `TELEGRAM_CHAT_ID` = ключ №3
 
@@ -69,6 +75,7 @@ GitHub не показывает значения секретов после с
 - `Bad credentials`, `API key not valid`, `401` → ключ №1 скопирован не полностью или не в тот секрет;
 - нет ответа в Telegram, но запуск зелёный → не нажат **Start** у бота или ошибка в `TELEGRAM_CHAT_ID`;
 - агент работает на Claude, хотя выбран Gemini → нет переменной `AI_ENGINE=gemini` (именно Variables, не Secrets);
+- «вход в аккаунт Google устарел» / `Manual authorization is required` → заново войти в Gemini на компьютере и обновить секрет `GEMINI_OAUTH_CREDS`;
 - `429`, `quota`, `rate limit` → лимиты Gemini/Claude; подождать.
 
 ### 6. Токен для iPhone (ключ №4)
