@@ -59,5 +59,6 @@ jobs:
           curl -fsS -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=❌ Не получилось выполнить: «${CMD_TEXT:0:200}»
+          $(head -c 400 "$RUNNER_TEMP/reply.txt" 2>/dev/null)
           Лог: $RUN_URL" \
             --data-urlencode "disable_web_page_preview=true"
