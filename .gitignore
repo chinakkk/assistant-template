@@ -1,0 +1,9 @@
+# Код ассистента (в GitHub Actions лежит здесь же) и временные файлы
+.assistant/
+.outbox/
+__pycache__/
+.DS_Store
+# Состояние Obsidian на конкретном устройстве
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/

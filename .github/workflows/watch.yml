@@ -1,0 +1,43 @@
+name: watch
+
+# Фоновые задачи раз в день: курсы (без нейросети) и задания ассистенту по расписанию («99 🔧 Служебное/watch.json»).
+# Логика — в общем коде (github.com/chinakkk/assistant, actions/watch), этот файл менять не нужно.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # ~09:17 по UTC+5; GitHub может запустить с опозданием
+  workflow_dispatch:
+
+permissions:
+  contents: write   # сохранить состояние и запустить ассистента (repository_dispatch)
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Данные
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Есть ли что проверять
+        id: need
+        run: |
+          [ -s "99 🔧 Служебное/watch.json" ] && echo "yes=1" >> "$GITHUB_OUTPUT" || echo "Наблюдений нет"
+
+      - name: Код ассистента
+        if: steps.need.outputs.yes
+        uses: actions/checkout@v4
+        with:
+          repository: chinakkk/assistant
+          path: .assistant
+          fetch-depth: 1
+          token: ${{ secrets.CODE_TOKEN || github.token }}
+
+      - name: Фоновые задачи
+        if: steps.need.outputs.yes
+        uses: ./.assistant/actions/watch
+        with:
+          secrets: ${{ toJSON(secrets) }}
+          vars: ${{ toJSON(vars) }}

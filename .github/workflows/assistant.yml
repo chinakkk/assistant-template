@@ -1,0 +1,66 @@
+name: assistant
+
+# Голосовая команда (Быстрая команда на iPhone → repository_dispatch, event_type: cmd) → ассистент → ответ в Telegram.
+# Вся логика — в общем коде (github.com/chinakkk/assistant, actions/run): обновления приходят сами, этот файл менять не нужно.
+# Личное — в «98 ⚙️ Настройки/» этого репозитория и в его секретах (Settings → Secrets and variables → Actions).
+
+on:
+  repository_dispatch:
+    types: [cmd]
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Текст команды (для ручной проверки)"
+        required: true
+      silent:
+        description: "Проверка: не отправлять ответ в Telegram"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Данные
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Ключ для кода
+        run: echo "CODE_TOKEN — ${{ secrets.CODE_TOKEN != '' && 'задан' || 'не задан (нужен, пока код закрыт)' }}"
+
+      - name: Код ассистента
+        uses: actions/checkout@v4
+        with:
+          repository: chinakkk/assistant
+          path: .assistant
+          fetch-depth: 1
+          token: ${{ secrets.CODE_TOKEN || github.token }}
+
+      - name: Ассистент
+        uses: ./.assistant/actions/run
+        with:
+          text: ${{ github.event.client_payload.text || github.event.inputs.text }}
+          background: ${{ github.event.client_payload.background || '' }}
+          silent: ${{ github.event.inputs.silent || '' }}
+          secrets: ${{ toJSON(secrets) }}
+          vars: ${{ toJSON(vars) }}
+
+      - name: Сообщить об ошибке в Telegram
+        if: failure() && github.event.inputs.silent != 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CMD_TEXT: ${{ github.event.client_payload.text || github.event.inputs.text }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -z "$TELEGRAM_BOT_TOKEN" ] && exit 0
+          curl -fsS -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=❌ Не получилось выполнить: «${CMD_TEXT:0:200}»
+          Лог: $RUN_URL" \
+            --data-urlencode "disable_web_page_preview=true"
