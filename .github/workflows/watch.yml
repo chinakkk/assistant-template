@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   watch:
+    if: github.repository != 'chinakkk/assistant-template'   # в самом шаблоне не запускать
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
