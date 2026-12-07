@@ -34,7 +34,6 @@ jobs:
           repository: chinakkk/assistant
           path: .assistant
           fetch-depth: 1
-          token: ${{ secrets.CODE_TOKEN || github.token }}
 
       - name: Фоновые задачи
         if: steps.need.outputs.yes

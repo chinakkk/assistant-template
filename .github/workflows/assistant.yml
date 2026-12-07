@@ -31,16 +31,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Ключ для кода
-        run: echo "CODE_TOKEN — ${{ secrets.CODE_TOKEN != '' && 'задан' || 'не задан (нужен, пока код закрыт)' }}"
-
       - name: Код ассистента
         uses: actions/checkout@v4
         with:
           repository: chinakkk/assistant
           path: .assistant
           fetch-depth: 1
-          token: ${{ secrets.CODE_TOKEN || github.token }}
 
       - name: Ассистент
         uses: ./.assistant/actions/run
