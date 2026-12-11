@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  actions: read     # видеть свои запуски: команда подряд дождётся предыдущей («отправь Алике то же, что Диасу»)
 
 jobs:
   run:
